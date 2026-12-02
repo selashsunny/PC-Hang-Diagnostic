@@ -15,7 +15,7 @@ A PowerShell tool that scans a Windows PC for common causes of freezes and hangs
 
 When a PC hangs, the cause could be RAM pressure, a failing disk, a bad driver, or a runaway process. PC Hang Diagnostic checks all of these in one run. It flags likely problems with a severity level and a recommended fix, and saves the full results in a report you can open in any browser.
 
-Everything runs locally. No data is sent anywhere.
+Everything runs locally. The report is created on the PC itself and nothing is uploaded anywhere.
 
 ## Features
 
@@ -45,10 +45,33 @@ Everything runs locally. No data is sent anywhere.
 - Windows 7 / 8 / 8.1 / 10 / 11
 - PowerShell 5.1 or later (included with Windows 10/11; Windows 7 and 8 need [Windows Management Framework 5.1](https://www.microsoft.com/download/details.aspx?id=54616))
 - Administrator rights recommended, since event logs, SMART status, and some hardware data may be incomplete without them
+- Internet access only if you use the direct run command
 
-## Download
+## Quick Start
 
-[Download the latest version (ZIP)](https://github.com/selashsunny/PC-Hang-Diagnostic/archive/refs/heads/main.zip)
+### Option 1: Run directly (no download)
+
+Open PowerShell **as administrator** and run:
+
+```powershell
+irm https://raw.githubusercontent.com/selashsunny/PC-Hang-Diagnostic/main/PC_Hang_Diagnostic.ps1 | iex
+```
+
+The script runs from memory and no file is saved, which usually avoids execution policy and "blocked file" problems.
+
+**Older PCs (Windows 7 / 8):**
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; iex (New-Object Net.WebClient).DownloadString('https://raw.githubusercontent.com/selashsunny/PC-Hang-Diagnostic/main/PC_Hang_Diagnostic.ps1')
+```
+
+> Always review a script before running it from the internet. You can read the source [here](https://github.com/selashsunny/PC-Hang-Diagnostic/blob/main/PC_Hang_Diagnostic.ps1).
+
+### Option 2: Download and run
+
+1. [Download the ZIP](https://github.com/selashsunny/PC-Hang-Diagnostic/archive/refs/heads/main.zip) and **extract** it. Don't run it from inside the ZIP.
+2. Right-click **`Run.bat`** and choose **Run as administrator**.
+3. Wait for the 15 steps to finish. The report opens in your browser.
 
 Or clone the repository:
 
@@ -57,21 +80,15 @@ git clone https://github.com/selashsunny/PC-Hang-Diagnostic.git
 cd PC-Hang-Diagnostic
 ```
 
-## Quick Start
+### Option 3: Manual PowerShell
 
-1. Download and **extract** the ZIP. Don't run it from inside the ZIP.
-2. Right-click **`Run.bat`** and choose **Run as administrator**.
-3. Wait for the 15 steps to finish. The report opens in your browser.
-
-> **Tip:** For the best results, run the tool soon after the PC hangs, or while it is slow.
-
-## Manual Usage
-
-If you prefer PowerShell, open it **as administrator**, go to the extracted folder, and run:
+Open PowerShell **as administrator**, go to the extracted folder, and run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\PC_Hang_Diagnostic.ps1
 ```
+
+> **Tip:** For the best results, run the tool soon after the PC hangs, or while it is slow.
 
 ## Output
 
@@ -106,21 +123,23 @@ The report includes details such as computer name, username, disk serial numbers
 
 Try these in order:
 
-1. **Unblock the files.** Files from a downloaded ZIP are marked as blocked by Windows.
+1. **Use the direct run command** from Option 1. It avoids saving a file, so most blocking doesn't apply.
+2. **Unblock the files** if you downloaded the ZIP. Files from a downloaded ZIP are marked as blocked by Windows.
 
    ```powershell
    Get-ChildItem -Path . -Recurse | Unblock-File
    ```
 
-2. **Use `Run.bat`** (right-click, then Run as administrator) or the `-ExecutionPolicy Bypass` command shown in Manual Usage.
-
-3. **Run the script as text.** Execution policy only checks script files, so this often works when the other methods don't:
-
-   ```powershell
-   Get-Content .\PC_Hang_Diagnostic.ps1 -Raw | Invoke-Expression
-   ```
-
+3. **Use `Run.bat`** (right-click, then Run as administrator) or the `-ExecutionPolicy Bypass` command from Option 3.
 4. **Check for Group Policy.** Run `Get-ExecutionPolicy -List`. If `MachinePolicy` or `UserPolicy` has a value, your organization enforces the policy and the bypass is ignored. Ask your IT administrator to allow the script, or run it on another PC.
+
+### Direct run command fails
+
+| Problem | Solution |
+|---------|----------|
+| 404 error | Check the file name and branch in the URL (`PC_Hang_Diagnostic.ps1` on `main`) |
+| TLS / secure channel error | Use the Windows 7 / 8 command, which enables TLS 1.2 |
+| Download blocked | Your network, proxy, or antivirus may block it. Use Option 2 instead. |
 
 ### Other issues
 
