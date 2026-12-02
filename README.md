@@ -1,11 +1,9 @@
-## PC Hang Diagnostic ##
-
-### Download Link ###
-```
-https://github.com/selashsunny/PC-Hang-Diagnostic/archive/refs/heads/main.zip
-```
-
 # PC Hang Diagnostic
+
+### Download Run Command ###
+```
+irm https://raw.githubusercontent.com/selashsunny/PC-Hang-Diagnostic/main/PC_Hang_Diagnostic.ps1 | iex
+```
 
 A PowerShell tool that scans a Windows PC for common causes of freezes and hangs, then saves the results as a single, self-contained HTML report.
 
